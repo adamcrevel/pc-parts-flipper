@@ -22,26 +22,29 @@ function PriceCompRow({ comp }: { comp: PriceComp }) {
       href={comp.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-2 py-1.5 text-sm hover:bg-accent"
+      title={comp.title}
+      className="grid grid-cols-[minmax(0,1fr)_6.5rem_4.5rem_8rem] items-center gap-x-3 rounded-md border border-border bg-background px-2 py-1.5 text-sm hover:bg-accent"
     >
-      <span className="min-w-0 flex-1 truncate underline decoration-muted-foreground/40 underline-offset-2">{comp.title}</span>
-      <span className={cn('shrink-0', comp.priceUsd === null ? 'text-xs italic text-muted-foreground' : 'font-medium')}>{formatCompPrice(comp.priceUsd)}</span>
-      {comp.condition !== null && <span className="shrink-0 text-xs text-muted-foreground">{comp.condition}</span>}
-      {comp.saleType !== null && (
-        <span
-          className={cn(
-            'inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium',
-            comp.saleType === 'sold' ? 'border-teal-600/40 bg-teal-600/10 text-teal-700' : 'border-border bg-muted text-muted-foreground',
-          )}
-        >
-          {comp.saleType === 'sold' ? 'Sold' : 'Listed'}
-        </span>
-      )}
-      {comp.linkStatus === 'archived' && (
-        <span className={cn('inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium', 'border-amber-600/40 bg-amber-600/10 text-amber-700')}>
-          Archived
-        </span>
-      )}
+      <span className="min-w-0 truncate underline decoration-muted-foreground/40 underline-offset-2">{comp.title}</span>
+      <span className={cn('shrink-0 whitespace-nowrap text-right', comp.priceUsd === null ? 'text-xs italic text-muted-foreground' : 'font-medium tabular-nums')}>{formatCompPrice(comp.priceUsd)}</span>
+      <span className="min-w-0 truncate text-right text-xs text-muted-foreground" title={comp.condition ?? undefined}>{comp.condition ?? '\u00A0'}</span>
+      <span className="flex shrink-0 justify-end gap-1">
+        {comp.saleType !== null && (
+          <span
+            className={cn(
+              'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
+              comp.saleType === 'sold' ? 'border-teal-600/40 bg-teal-600/10 text-teal-700' : 'border-border bg-muted text-muted-foreground',
+            )}
+          >
+            {comp.saleType === 'sold' ? 'Sold' : 'Listed'}
+          </span>
+        )}
+        {comp.linkStatus === 'archived' && (
+          <span className="inline-flex items-center rounded-full border border-amber-600/40 bg-amber-600/10 px-2 py-0.5 text-xs font-medium text-amber-700">
+            Archived
+          </span>
+        )}
+      </span>
     </a>
   );
 }
@@ -105,26 +108,36 @@ export function PriceCompsViewer({ category, brand, partNumber }: PriceCompsView
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span
-        role="button"
-        tabIndex={0}
-        onClick={handleToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleToggle();
-          }
-        }}
-        className="inline-flex cursor-pointer items-center gap-1 self-start rounded-full border border-input bg-background px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-        aria-expanded={expanded}
-      >
-        <ChevronDown className={cn('h-3 w-3 shrink-0 transition-transform duration-200', expanded ? 'rotate-0' : '-rotate-90')} aria-hidden="true" />
-        View comps
-      </span>
+      {/* -ml-2 cancels the parent row's gap-2 so this group sits flush
+          against the price input's right edge; border-l-0 plus the 1px
+          divider below make it read as one continuous bordered group with
+          that input rather than a separate control. */}
+      <div className="-ml-2 flex items-stretch self-start overflow-hidden rounded-r-md border border-l-0 border-input bg-background">
+        <div className="w-px self-stretch bg-border" />
+        <span
+          role="button"
+          tabIndex={0}
+          onClick={handleToggle}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleToggle();
+            }
+          }}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 bg-accent/70 px-2.5 py-1.5 text-xs font-medium text-accent-foreground hover:bg-accent"
+          aria-expanded={expanded}
+        >
+          <ChevronDown className={cn('h-3 w-3 shrink-0 transition-transform duration-200', expanded ? 'rotate-0' : '-rotate-90')} aria-hidden="true" />
+          View comps
+        </span>
+      </div>
 
       {expanded && (
-        <div className="space-y-1.5 rounded-md border border-border bg-muted/40 p-2">
-          <PriceCompsPanel loading={loading} error={error} response={response} />
+        <div>
+          <p className="px-0.5 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Comps</p>
+          <div className="space-y-1.5 rounded-md border border-border bg-muted/40 p-2">
+            <PriceCompsPanel loading={loading} error={error} response={response} />
+          </div>
         </div>
       )}
     </div>
